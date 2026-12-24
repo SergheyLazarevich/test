@@ -1,0 +1,30 @@
+name: expense-tracker-test
+
+services:
+  db-test:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: expenses_test
+      MARIADB_USER: test
+      MARIADB_PASSWORD: test
+      MARIADB_ROOT_PASSWORD: test
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  tests:
+    build:
+      context: ./backend
+      target: test
+    environment:
+      DB_HOST: db-test
+      DB_NAME: expenses_test
+      DB_USER: test
+      DB_PASSWORD: test
+    depends_on:
+      db-test:
+        condition: service_healthy
